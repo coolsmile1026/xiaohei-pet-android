@@ -6,5 +6,5 @@
  "fps": 24,
  "frames": 90,
  "note": "css px: video element left = Pet.x + dx, top = Pet.y + dy, width = w, height = h",
- "commit": 3.7083
+ "commit": 2.25
 }

@@ -16,11 +16,12 @@
 /* 操作提示小键帽（双击、按住 1 秒）：照「找文件」上 Ctrl 的样子，贴在贴纸右下角，角度和贴纸一起歪（JS 里设 transform） */
 .mk .chip{position:absolute;right:calc(14px*var(--s));bottom:calc(-4px*var(--s));font:700 calc(22px*var(--s))/16px "Microsoft YaHei UI","PingFang SC",sans-serif;font-style:normal;white-space:nowrap;
           color:#2b1d12;background:#fffaf0;border:1.5px solid #3b2a1e;border-radius:5px;padding:0 4px;box-shadow:0 1.5px 0 #3b2a1e;pointer-events:none}
-/* 11-24：键帽提示一律不显示。这些是 Windows 版的操作说明（双击／按住 1 秒／Ctrl / Ctrl／中键），
-   手机上根本没有鼠标和键盘，留着只会让人以为要那样点。三处都藏掉：主圈贴纸右下角的 chip、
-   贴在贴纸里的 .ks 小键帽组、二级格子右上角的 .kcs。
-   注意：这条必须写在 .ks / .kcs 的 display:flex 之后，同优先级下后写的才赢（原来放在定义前面，被覆盖了）。*/
 .mk .dot{position:absolute;right:calc(14px*var(--s));top:calc(4px*var(--s));width:calc(34px*var(--s));height:calc(34px*var(--s));border-radius:50%;background:#e5534b;border:calc(5px*var(--s)) solid #fff;pointer-events:none}
+/* 11-24 方案 A：扇形上方独立「有新版本」薄荷绿直达贴纸，与原贴纸同款厚白边＋阴影，不动原 7 张位置 */
+.mk.ucrown{z-index:4}
+.mk.ucrown .cs{background:linear-gradient(135deg,#b5e0a2 0%,#8fd083 100%);color:#1b3819;font-size:calc(36px*var(--s));padding:0 calc(26px*var(--s)) 0 calc(16px*var(--s));gap:calc(10px*var(--s))}
+.mk.ucrown .cs small{font-size:calc(24px*var(--s));font-weight:700;color:#285825;margin-left:calc(4px*var(--s))}
+.sheet .it.hi{background:rgba(166,210,154,.30);border-radius:16px;box-shadow:inset 0 0 0 1.5px rgba(78,138,74,.45)}
 /* CSS 画的贴纸：外框和原贴纸一样大，里面一个转过的胶囊（转在里面，不和 hover／抬起的缩放打架） */
 .mk.css{display:flex;align-items:center;justify-content:center}
 .mk .cs{flex:none;display:flex;align-items:center;justify-content:center;gap:calc(8px*var(--s));white-space:nowrap;
@@ -62,5 +63,7 @@
 /* 肚子页：整个换掉格子——顶上一行（返回键 名字 大小·提示）、文件行、最下面两颗按钮；奶白底板，宽度跟内容走 */
   box-shadow:0 0 0 1px rgba(90,60,30,.10),0 12px 28px rgba(40,30,20,.16),0 2px 6px rgba(40,30,20,.10)}
 /* 小尖角指回主贴纸（只有肚子页的底板用） */
-/* 键帽提示统一关掉（放文件末尾，压住上面 .ks/.kcs 的 display:flex） */
-.mk .chip,.mk .cs .ks,.sheet .it .kcs{display:none!important}
+
+/* 电视版：菜单图标素材已统一裁成 87% 构图（去透明边后等比缩放），
+   这里屏蔽原版按图逐张微调的 --fs/--fx/--fy，保证所有图标视觉大小一致。 */
+.sheet .it .ig img{transform:none !important}

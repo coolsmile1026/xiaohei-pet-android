@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "url": "https://github.com/coolsmile1026/xiaohei-pet-android/releases/download/v1.0/xiaohei-pet-v1.0.apk",
-  "notes": "小黑桌宠 Android 移植版 v1.0（首个正式版本）\n\n- 桌面版渲染层完整移植：猫 / 人双形态、动作菜单、拖拽与网格、原版音效\n- 电视常驻：开机自启、前台服务、AlarmManager 心跳、省电白名单入口\n- 大脸猫全屏模式：14 种表情连续渐变、点击随机切换、红色心跳爱心\n- 无障碍真识别 Aerial dock 图标，猫形态沿 dock 上沿活动\n- 新增 OTA 自更新：GitHub Releases + 镜像代理竞速下载\n\n国内网络下载走内置镜像前缀自动选线，也可以在设备上放 files/ota.txt 换源。",
-  "size": 108333167,
+  "notes": "小黑桌宠 Android v1.0（Java 重写版，按 Mac 版 1.0.45 重做）\n\n- 完整渲染层：猫 / 人 / 嘿咻三形态，动作菜单、拖拽、摸头、原版音效\n- 原版设置页：外观（大小）、行为（活泼度/好奇心/摸头范围/待在原地/睡着点醒）、声音；按电视版隐藏玩法/按键/系统页\n- 电视适配：三形态站 Aerial dock 上沿、离开自动回落贴底；遥控器长按 OK / 方向键操作菜单\n- 点 App 图标无白屏直接进桌宠；开机/解锁/插电/联网多广播自启\n- OTA 自更新：GitHub Releases + 国内镜像竞速下载 + 签名校验\n\n国内网络走内置镜像前缀自动选线，也可在设备 files/ota.txt 换源。",
+  "size": 135353613,
   "minSdk": 26,
   "repo": "coolsmile1026/xiaohei-pet-android"
 }

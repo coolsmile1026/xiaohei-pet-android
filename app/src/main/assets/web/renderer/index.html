@@ -1,11 +1,22 @@
 <!doctype html>
-<html><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>小黑</title>
+<html><head><meta charset="utf-8"><title>小黑</title>
 <style>html,body{margin:0;background:transparent;overflow:hidden;user-select:none;touch-action:none}canvas{display:block}</style>
 </head><body>
 <canvas id="c"></canvas>
-<script src="preload-data.js"></script>
-<script src="shim.js"></script>
+<script>
+/* shim 加载器：优先外部 override（调试热更新），否则读 assets。同步 eval 保证后续脚本可用。 */
+(function(){
+  var src = null;
+  try { if (window.XHNative && XHNative.readFile) src = XHNative.readFile('renderer/shim.js'); } catch (e) {}
+  if (src && src.length > 100) {
+    try { (0, eval)(src + '\n//# sourceURL=shim.js'); }
+    catch (e) { document.write('<script src="shim.js"><\/script>'); }
+  } else {
+    document.write('<script src="shim.js"><\/script>');
+  }
+})();
+</script>
+<script src="world.js"></script>
 <script src="devonly.js"></script>
 <script src="num.js"></script>
 <script src="settingsdef.js"></script>
@@ -27,13 +38,19 @@
 <script src="tvwalk.js"></script>
 <script src="tvrun.js"></script>
 <script src="tvjump.js"></script>
+<script src="tvfly.js"></script>
+<script src="tvwincry.js"></script>
 <script src="morph.js"></script>
 <script src="compact.js"></script>
 <script src="videoact.js"></script>
 <script src="eatfile.js"></script>
 <script src="actions.js"></script>
 <script src="keymap.js"></script>
-<script src="menu2/model.cjs.js"></script>
+<script src="menu2/model.web.js"></script>
 <script src="bigact.js"></script>
+<script src="autoperch.js"></script>
+<script src="../helper/kbd65.js"></script>
+<script src="typepad.js"></script>
+<script src="framepace.js"></script>
 <script src="app.js"></script>
 </body></html>

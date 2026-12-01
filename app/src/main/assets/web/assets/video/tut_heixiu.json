@@ -1,0 +1,10 @@
+{
+ "w": 205.0,
+ "h": 110.0,
+ "dx": -167.0,
+ "dy": -108.0,
+ "fps": 24,
+ "frames": 117,
+ "duration": 4.875,
+ "note": "11-24 新功能教程片段（mockup/v725tut_v2 真 renderer 逐帧录）；css px: video left = 锚点x + dx, top = 锚点y + dy, width = w, height = h；锚点＝猫坐着时两脚底中心"
+}

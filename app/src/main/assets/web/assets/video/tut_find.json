@@ -1,0 +1,9 @@
+{
+ "stage": true,
+ "w": 294.0,
+ "h": 259.0,
+ "fps": 20,
+ "frames": 125,
+ "duration": 6.25,
+ "note": "11-24 找文件教程片段（压自 website/site/media/theater/find.webm，裁净透明白边、保留 alpha，stage=true 整帧自适应 460x259 舞台）"
+}

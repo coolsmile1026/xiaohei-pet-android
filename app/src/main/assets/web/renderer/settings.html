@@ -9,7 +9,7 @@
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; background: #1c1c1c; overflow: hidden; }
-  body { font: 14px/1.6 "Microsoft YaHei UI", "Microsoft YaHei", sans-serif; color: #fff; user-select: none; }
+  body { font: 14px/1.6 "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif; color: #fff; user-select: none; }
 
   .card { --rw: 150px; position: absolute; left: 0; top: 0; width: 900px; height: 580px; overflow: hidden; background: var(--base, #1c1c1c); color: #fff;   /* 窗口自己就是边：没有圆角、外框、阴影；宽高由 fit() 设成窗口大小 */
     --accent: #6FAE63; --gold: #FFD27A; --ts: 0 1px 2px rgba(0,0,0,.51), 0 0 6px rgba(0,0,0,.36), 0 0 14px rgba(0,0,0,.21); }
@@ -25,6 +25,14 @@
   .wb svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .wb .rs, .card.maxed .wb .mx { display: none; } .card.maxed .wb .rs { display: block; }
   .wb:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  /* 电视适配：手指点不准 30px 的小圆钮，放大到 52px 并拉开间距（只影响窗口按钮，不改版面其它部分） */
+  .wbtns { right: 14px; top: 12px; gap: 14px; }
+  .wb { width: 52px; height: 52px; border-radius: 26px; background: rgba(0,0,0,.42); }
+  .wb svg { width: 22px; height: 22px; }
+  /* 按钮变大后标题区右侧让出空间，避免「这页恢复默认」被压住
+     （.card .head 选择器优先级高于后面的 .head，否则会被原规则覆盖） */
+  .card .head { right: 236px; }
 
   /* 标题区：头像＋「小黑设置」＋页名＋副标题。这一块能拖动窗口 */
   .head { position: absolute; left: calc(var(--rw) + 22px); right: 118px; top: 16px; display: flex; align-items: center; gap: 12px; z-index: 2; text-shadow: var(--ts); -webkit-app-region: drag; }
@@ -46,6 +54,14 @@
   .tab.on .tn { font-size: 20px; font-weight: bold; color: #fff; }
   .tab .bang { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; border: 1.6px solid currentColor; font-size: 12px; font-weight: bold; line-height: 1; margin-right: 6px; }
   .tab.on .bang { color: #fff; width: 22px; height: 22px; font-size: 14px; }
+  .tab .rdot { width: 9px; height: 9px; border-radius: 50%; background: #e5534b; border: 1.8px solid #fff; margin-left: 7px; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
+  .tab .rdot[hidden] { display: none; }
+  .newpill { display: inline-block; margin-left: 8px; padding: 0 8px; font-size: 12px; line-height: 20px; font-weight: bold; vertical-align: 2px; border-radius: 99px; background: rgba(166,210,154,.28); border: 1px solid #A6D29A; color: #dff7d8; text-shadow: none; }
+  .newpill[hidden] { display: none; }
+  .updbtns { display: flex; align-items: center; gap: 8px; flex: none; }
+  button.b.main { background: #A6D29A; border-color: #4E8A4A; color: #1F3A1D; font-weight: bold; }
+  button.b.main:hover { background: #95C688; }
+  button.b[hidden] { display: none; }
 
   /* 右边：组名（金、20px 粗、左图标、右金线）＞ 设置名（18px 粗白）＞ 说明（小、白 86%）。
      11-16 夜：内容从左栏右边一直铺到卡片右边（右边 14＋22＝36px 留给滚动条），不再限宽。上、左各留 8／6px 内边距、位置往上往左挪同样多（第一行字不动）：
@@ -56,6 +72,8 @@
   /* 下面还有内容（11-15：按键页下面三组看不出来）：底部 24px 淡出，滚到底就没了 */
   .pane.more { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent); }
   .pg { display: none; } .pg.on { display: block; }
+  /* 电视版隐藏「系统」页：仅隐藏不删 DOM，保留 JS 引用；去掉元素上的 hidden 即可恢复 */
+  .rail .tab[hidden], .pane .pg[hidden] { display: none !important; }
   section { margin-bottom: 28px; }
   /* 按「列」排（11-16 夜）：一页有几个组就并排几列（窄了自动换行）；外观页只有一组，组里的各项排列。列间距 48，顶对齐；列宽至少 320 */
   .pg.cols.on { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); column-gap: 48px; row-gap: 28px; align-items: start; }
@@ -114,9 +132,96 @@
   .vr.off { opacity: .4; pointer-events: none; }
   #fullsnd { gap: 12px; }   /* 开关在左，和总音量的开关同一列 */
   button.b:disabled { opacity: .4; cursor: default; }
-  .pg[data-pg="sound"] section { margin-bottom: 12px; max-width: 820px; }   /* 11-16 比稿 5B：声音页每行最宽 820 */
-  .pg[data-pg="keys"] section { margin-bottom: 16px; }   /* 11-16 夜：组名图标不再负边距（高 40 不是 34），六组共多出约 36px，组间距收一点，1707×1020 仍一屏看完 */
-  .pg[data-pg="sound"] .rows > * { padding: 5px 0; }
+  .pg[data-pg="sound"] section { margin-bottom: 8px; max-width: 820px; }   /* 11-16 比稿 5B：声音页每行最宽 820；11-23 扩至 5 分类略收紧行距，900×580 一屏不滚 */
+  .pg[data-pg="keys"] section { margin-bottom: 14px; }   /* 11-23 顶部多了轻筛选条，组间距略收紧，1707×1020 仍一屏看完 */
+  .pg[data-pg="sound"] .rows > * { padding: 3px 0; }
+  /* 11-23 行为页清爽化（改法 1）：猫／人形各自一张轻暗底卡片＋项间极淡细线＋标题右侧一行短提示，与「玩法」页视觉统一 */
+  .pg[data-pg="act"].cols.on { grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); column-gap: 16px; row-gap: 16px; }
+  .pg[data-pg="act"] > section { background: rgba(16, 20, 18, .50); border: 1px solid rgba(255,255,255,.18); border-radius: 16px; padding: 14px 18px 16px; backdrop-filter: blur(5px); }
+  .pg[data-pg="act"] h4 { min-height: 0; padding-bottom: 11px; margin-bottom: 2px; border-bottom: 1px solid rgba(255,210,122,.28); }
+  .pg[data-pg="act"] h4::after { display: none; }
+  .pg[data-pg="act"] h4 .gi { width: 34px; height: 34px; padding: 2px; }
+  .pg[data-pg="act"] .rows > * { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.09); }
+  .pg[data-pg="act"] .rows > *:last-child { border-bottom: none; padding-bottom: 2px; }
+  .pg[data-pg="act"] .item { align-items: baseline; gap: 10px; }
+  .pg[data-pg="act"] .item .t { font-size: 16px; line-height: 1.4; }
+  .pg[data-pg="act"] .sl .item .t { white-space: nowrap; }
+  .pg[data-pg="act"] .pctv { display: inline-block; margin-left: 7px; padding: 0 7px; min-width: 28px; text-align: center; font-size: 12.5px; font-weight: bold; line-height: 19px; vertical-align: 1px; font-variant-numeric: tabular-nums; text-shadow: none; border-radius: 99px; background: rgba(111,174,99,.24); border: 1px solid rgba(111,174,99,.58); color: #d8f3d2; }
+  .pg[data-pg="act"] .item .t small { font-size: 12.5px; color: rgba(255,255,255,.76); margin-top: 2px; }
+  .pg[data-pg="act"] .item.swrow { align-items: center; }
+  .pg[data-pg="act"] .sl .pacenote, .pg[data-pg="act"] .acthint { flex: none; margin: 0; font-size: 12px; line-height: 1.35; white-space: nowrap; }
+  .pg[data-pg="act"] .sl .pacenote { color: #cdecc7; }
+  .pg[data-pg="act"] .acthint { color: rgba(255,255,255,.72); }
+  .pg[data-pg="act"] .sl > .vol { margin-top: 7px; }
+  .pg[data-pg="act"] .vol .e { font-size: 12px; color: rgba(255,255,255,.76); }
+  .pg[data-pg="act"] .seg { margin-top: 8px; }
+  /* 11-24 关于页清爽化（用户拍板方案 A）：沿用行为／玩法页同款轻暗底圆角卡片＋项间极淡细线；版本拆成信息行＋说明／进度＋按钮行，不挤字不重复 */
+  .pg[data-pg="about"].cols.on { grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); column-gap: 18px; row-gap: 16px; }
+  .pg[data-pg="about"] > section { background: rgba(16, 20, 18, .50); border: 1px solid rgba(255,255,255,.18); border-radius: 16px; padding: 14px 18px 16px; backdrop-filter: blur(5px); }
+  .pg[data-pg="about"] h4 { min-height: 0; padding-bottom: 11px; margin-bottom: 2px; border-bottom: 1px solid rgba(255,210,122,.28); }
+  .pg[data-pg="about"] h4::after { display: none; }
+  .pg[data-pg="about"] h4 .gi { width: 34px; height: 34px; padding: 2px; }
+  .pg[data-pg="about"] .rows > * { padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,.09); }
+  .pg[data-pg="about"] .rows > *:last-child { border-bottom: none; padding-bottom: 2px; }
+  .pg[data-pg="about"] .item { align-items: center; gap: 12px; }
+  .pg[data-pg="about"] .item .t { font-size: 16px; line-height: 1.4; }
+  .pg[data-pg="about"] .item .t small { font-size: 12.5px; line-height: 1.5; color: rgba(255,255,255,.78); margin-top: 3px; white-space: normal; text-wrap: pretty; }
+  .pg[data-pg="about"] .vercard { display: block; }
+  .pg[data-pg="about"] .vtop { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .pg[data-pg="about"] .vtitle { font-size: 16px; font-weight: bold; color: #fff; white-space: nowrap; }
+  .pg[data-pg="about"] .vtitle #ver { font-weight: normal; font-size: 14px; color: rgba(255,255,255,.78); margin-left: 6px; font-variant-numeric: tabular-nums; }
+  .pg[data-pg="about"] .newpill { margin-left: 0; vertical-align: 0; padding: 0 9px; white-space: nowrap; }
+  .pg[data-pg="about"] .newpill.muted { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.32); color: rgba(255,255,255,.82); font-weight: normal; }
+  .pg[data-pg="about"] .newpill.warn { background: rgba(255,196,120,.20); border-color: rgba(255,200,120,.58); color: #ffe7bd; }
+  .pg[data-pg="about"] .vsub { font-size: 12.5px; color: rgba(255,255,255,.78); margin-top: 4px; line-height: 1.45; }
+  .pg[data-pg="about"] .vsub:empty { display: none; }
+  .pg[data-pg="about"] .vbar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.16); overflow: hidden; margin-top: 8px; }
+  .pg[data-pg="about"] .vbar[hidden] { display: none; }
+  .pg[data-pg="about"] .vbar i { display: block; height: 100%; width: 0; background: #8FD083; border-radius: 3px; transition: width .25s; }
+  .pg[data-pg="about"] .updbtns { margin-top: 10px; flex-wrap: wrap; }
+  .pg[data-pg="about"] .updbtns[hidden] { display: none; }
+  .pg[data-pg="act"] .seg button { font-size: 13.5px; padding: 4px 15px; }
+  .pg[data-pg="act"] .segh { margin-top: 7px; font-size: 12.5px; color: rgba(255,255,255,.78); }
+  .pg[data-pg="act"] .stillnote { margin-top: 4px; font-size: 12.5px; }
+  /* 11-23 玩法页（方案 A）：每个独立玩法一张轻暗底圆角卡片，最多两列并排；关掉时卡片变淡并自动收起子项（.fc-children） */
+  .play-lead { font-size: 13.5px; color: rgba(255,255,255,.84); margin: 0 0 10px; line-height: 1.45; }
+  .play-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 12px; align-items: start; }
+  .fcard { max-width: 520px; background: rgba(16, 20, 18, .48); border: 1px solid rgba(255,255,255,.18); border-radius: 14px; padding: 12px 15px; backdrop-filter: blur(4px); transition: border-color .15s, background .15s, opacity .15s; }
+  .fcard:hover { border-color: rgba(255,255,255,.32); }
+  .fcard.is-off { background: rgba(16, 20, 18, .30); border-color: rgba(255,255,255,.11); }
+  .fcard.is-blocked { opacity: .66; }
+  .fc-head { display: flex; align-items: center; gap: 11px; }
+  .fc-ico { flex: none; width: 38px; height: 38px; padding: 3px; border-radius: 50%; background: #FFFDF7; box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 2px 6px rgba(0,0,0,.4); object-fit: contain; }
+  .fc-title-wrap { flex: 1; min-width: 0; }
+  .fc-title { font-size: 17px; font-weight: bold; color: #fff; line-height: 1.25; display: flex; align-items: center; gap: 7px; }
+  .fc-tag { font-size: 11px; font-weight: normal; padding: 1px 7px; border-radius: 99px; background: rgba(111,174,99,.25); border: 1px solid rgba(111,174,99,.65); color: #cdecc7; text-shadow: none; }
+  .fc-sub { font-size: 12.5px; color: rgba(255,255,255,.80); margin-top: 2px; line-height: 1.35; }
+  .fc-ctrl { margin-top: 10px; }
+  .fc-ctrl .seg button { font-size: 13.5px; padding: 4px 14px; }
+  .fc-desc { margin-top: 6px; font-size: 13px; line-height: 1.4; color: rgba(255,255,255,.88); }
+  .fc-desc.warn { color: var(--gold); }
+  .fc-priv { margin-top: 4px; font-size: 12px; line-height: 1.4; color: rgba(255,255,255,.68); }
+  .fc-priv[hidden] { display: none; }
+  .fc-perm { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255,196,120,.14); border: 1px solid rgba(255,200,120,.42); font-size: 12px; color: #ffe7bd; line-height: 1.5; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .fc-perm[hidden] { display: none; }
+  .fc-perm button.b { font-size: 12px; padding: 3px 12px; }
+  .fc-inline { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.14); display: flex; align-items: center; gap: 10px; }
+  .fc-inline[hidden] { display: none; }
+  .fc-inline .fl { font-size: 13px; color: rgba(255,255,255,.84); white-space: nowrap; }
+  .fc-inline .seg { gap: 6px; }
+  .fc-inline .seg button { font-size: 12.5px; padding: 2px 11px; }
+  .fc-children { margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.14); display: flex; flex-direction: column; gap: 8px; }
+  .fcard.is-off .fc-children { display: none; }
+  /* 11-23 按键页顶部轻筛选＋搜索条：防动作变多后难查自己绑过哪些键 */
+  .kbar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 10px; padding: 6px 9px; border-radius: 12px; background: rgba(16, 12, 10, .46); border: 1px solid rgba(255,255,255,.16); }
+  .kfilter { flex: none; font: inherit; font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.30); color: rgba(255,255,255,.86); cursor: pointer; text-shadow: var(--ts); }
+  .kfilter:hover { border-color: rgba(255,255,255,.75); color: #fff; }
+  .kfilter.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: bold; }
+  .ksearch { margin-left: auto; width: 132px; font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.38); background: rgba(0,0,0,.45); color: #fff; outline: none; }
+  .ksearch::placeholder { color: rgba(255,255,255,.55); }
+  .ksearch:focus { border-color: var(--gold); }
+  .kempty { font-size: 14px; color: rgba(255,255,255,.78); padding: 14px 4px; }
+  .kempty[hidden], .ksec[hidden], .kr[hidden] { display: none; }
   /* 11-16 夜：声音页每行铺满宽度（用户：「左右都沾满」），音量条随窗口一起变长，不封顶 */
   .lead { font-size: 14px; color: rgba(255,255,255,.86); margin: -4px 0 16px; line-height: 1.5; }
   .klist > * { padding: 4px 0; }
@@ -157,11 +262,13 @@
   <div class="rail">
     <div class="tab on" data-p="look"><span class="tn">外观</span></div>
     <div class="tab" data-p="act"><span class="tn">行为</span></div>
-    <div class="tab" data-p="keys"><span class="tn">按键</span></div>
+    <!-- 电视版隐藏「玩法」「按键」「系统」页：玩法里的自动上窗口/打字陪敲/嘿咻模式、按键快捷键绑定都是 PC 专属，电视遥控器用不上。仅隐藏不删 DOM，JS 引用保持安全；将来要用去掉 hidden 即可 -->
+    <div class="tab" data-p="play" hidden><span class="tn">玩法</span></div>
+    <div class="tab" data-p="keys" hidden><span class="tn">按键</span></div>
     <div class="tab" data-p="sound"><span class="tn">声音</span></div>
-    <div class="tab" data-p="sys"><span class="tn">系统</span></div>
+    <div class="tab" data-p="sys" hidden><span class="tn">系统</span></div>
     <div class="sp"></div>
-    <div class="tab" data-p="about"><span class="bang">i</span><span class="tn">关于</span></div>
+    <div class="tab" data-p="about"><span class="bang">i</span><span class="tn">关于</span><span class="rdot" id="aboutrdot" hidden></span></div>
   </div>
   <div class="head"><span class="hico"><img id="hpic" alt=""></span><div><div class="k">小黑设置</div><div class="n" id="hn"></div></div><button type="button" class="b" id="pgreset">这页恢复默认</button></div>
   <div class="pane">
@@ -169,58 +276,138 @@
       <section><h4>通用</h4><div class="rows">
         <div class="sl" id="size"><div class="item"><span class="t">大小<small>桌面上的小黑有多大</small></span></div><div class="vol"><input type="range" step="0.01" id="sizer" aria-label="大小"><output id="sizev"></output></div></div>
       </div></section>
-      <section><h4>人形</h4><div class="rows">
-        <div class="item"><span class="t">发色跟作息<small>工作日 9 点变黑发，18 点变白发</small></span><button type="button" class="sw" role="switch" aria-checked="false" data-k="hairSchedule"></button></div>
-      </div></section>
     </div>
     <div class="pg cols" data-pg="act">
       <section><h4>猫</h4><div class="rows">
-        <div class="sl" id="liv"><div class="item"><span class="t">活泼度<small>多久找点事做：小的哼歌、打哈欠，大的喝奶茶、吹风</small></span></div><div class="vol"><span class="e">安静</span><input type="range" min="0" max="100" step="1" id="livr" aria-label="猫的活泼度"><span class="e">闹腾</span></div><small class="pacenote" id="livnote"></small></div>
-        <div class="sl" id="cur"><div class="item"><span class="t">好奇心<small>鼠标离多远，他会转头看鼠标</small></span></div><div class="vol"><span class="e">不太理</span><input type="range" min="0" max="100" step="1" id="curr" aria-label="猫的好奇心"><span class="e">很好奇</span></div></div>
-        <div class="sl" id="hand"><div class="item"><span class="t">摸头范围<small>用鼠标揉他的头时，手晃多远他还觉得在被摸</small></span></div><div class="vol"><span class="e">小</span><input type="range" min="0" max="100" step="1" id="handr" aria-label="摸头范围"><span class="e">大</span></div></div>
-        <div class="item"><span class="t">待在原地<small>他不会自己走开，也不跳上窗口</small></span><button type="button" class="sw" role="switch" aria-checked="false" data-k="stay"></button></div>
+        <div class="sl" id="liv"><div class="item"><span class="t">活泼度<output class="pctv" id="livv"></output></span><small class="pacenote" id="livnote"></small></div><div class="vol"><span class="e">安静</span><input type="range" min="0" max="100" step="1" id="livr" aria-label="猫的活泼度"><span class="e">闹腾</span></div></div>
+        <div class="sl" id="cur"><div class="item"><span class="t">好奇心<output class="pctv" id="curv"></output></span><small class="acthint">转头跟鼠标的距离和灵敏度</small></div><div class="vol"><span class="e">不太理</span><input type="range" min="0" max="100" step="1" id="curr" aria-label="猫的好奇心"><span class="e">很好奇</span></div></div>
+        <div class="sl" id="hand"><div class="item"><span class="t">摸头范围<output class="pctv" id="handv"></output></span><small class="acthint">揉头时手晃多远还算在摸</small></div><div class="vol"><span class="e">小</span><input type="range" min="0" max="100" step="1" id="handr" aria-label="摸头范围"><span class="e">大</span></div></div>
+        <div class="item swrow"><span class="t">待在原地<small>不自己走开，也不自动跳上窗口</small></span><button type="button" class="sw" role="switch" aria-checked="false" data-k="stay"></button></div>
+        <div class="item swrow"><span class="t">睡着后点他才醒<small>自动睡着后，点别处不吵醒，点猫才醒</small></span><button type="button" class="sw" role="switch" aria-checked="false" data-k="sleepClickWake"></button></div>
       </div></section>
       <section><h4>人形</h4><div class="rows">
-        <div class="sl" id="hliv"><div class="item"><span class="t">活泼度<small>多久找点事做：小的东张西望，大的练拳、拉伸、铁球、吃饼</small></span></div><div class="vol"><span class="e">安静</span><input type="range" min="0" max="100" step="1" id="hlivr" aria-label="人形的活泼度"><span class="e">闹腾</span></div><small class="pacenote" id="hlivnote"></small></div>
-        <div class="sl" id="hcur"><div class="item"><span class="t">好奇心<small>鼠标离多远，他的眼睛会跟着鼠标转</small></span></div><div class="vol"><span class="e">不看</span><input type="range" min="0" max="100" step="1" id="hcurr" aria-label="人形的好奇心"><span class="e">一直看</span></div></div>
-        <div class="item"><span class="t">站着的时候</span></div>
-        <div class="seg" role="radiogroup" aria-label="人形站着的时候"><button type="button" role="radio" data-idle="on">做动作</button><button type="button" role="radio" data-idle="breath">只站着</button><button type="button" role="radio" data-idle="off">不动</button></div>
-        <div class="segh" id="segh"></div>
-        <div class="stillnote" id="stillnote" hidden>选了「不动」，上面的活泼度、好奇心先不管用</div>
+        <div class="sl" id="hliv"><div class="item"><span class="t">活泼度<output class="pctv" id="hlivv"></output></span><small class="pacenote" id="hlivnote"></small></div><div class="vol"><span class="e">安静</span><input type="range" min="0" max="100" step="1" id="hlivr" aria-label="人形的活泼度"><span class="e">闹腾</span></div></div>
+        <div class="sl" id="hcur"><div class="item"><span class="t">好奇心<output class="pctv" id="hcurv"></output></span><small class="acthint">眼睛跟鼠标的距离</small></div><div class="vol"><span class="e">不看</span><input type="range" min="0" max="100" step="1" id="hcurr" aria-label="人形的好奇心"><span class="e">一直看</span></div></div>
+        <div class="sl"><div class="item"><span class="t">站着的时候</span></div>
+          <div class="seg" role="radiogroup" aria-label="人形站着的时候"><button type="button" role="radio" data-idle="on">做动作</button><button type="button" role="radio" data-idle="breath">只站着</button><button type="button" role="radio" data-idle="off">不动</button></div>
+          <div class="segh" id="segh"></div>
+          <div class="stillnote" id="stillnote" hidden>选了「不动」，上面的活泼度、好奇心先不管用</div>
+        </div>
       </div></section>
     </div>
-    <div class="pg" data-pg="keys" id="keysbox"></div>
+    <div class="pg" data-pg="play" hidden>
+      <div class="play-lead">每个独立玩法一张小卡，以后新玩法也都放这里。</div>
+      <div class="play-grid">
+        <div class="fcard" id="autoPerchRow" data-cap="windowWatch">
+          <div class="fc-head">
+            <img class="fc-ico" src="../assets/settings/ic_jump.png" alt="">
+            <div class="fc-title-wrap">
+              <div class="fc-title">自动上窗口 <span class="fc-tag">猫</span></div>
+              <div class="fc-sub">看到新窗口或闲着时，自己跳到窗顶趴着</div>
+            </div>
+          </div>
+          <div class="fc-ctrl">
+            <div class="seg" role="radiogroup" aria-label="自动上窗口" aria-describedby="autoPerchHint">
+              <button type="button" role="radio" data-perch="off">关</button><button type="button" role="radio" data-perch="sometimes">偶尔</button><button type="button" role="radio" data-perch="often">经常</button>
+            </div>
+            <div class="fc-desc" id="autoPerchHint"></div>
+            <div class="fc-priv" id="autoPerchSub">手动拖到窗顶或右键「上窗口」随时可用</div>
+          </div>
+        </div>
+        <div class="fcard" id="typepadrow">
+          <div class="fc-head">
+            <img class="fc-ico" src="../assets/settings/ic_kbd.png" alt="">
+            <div class="fc-title-wrap">
+              <div class="fc-title">打字陪敲 <span class="fc-tag">猫</span></div>
+              <div class="fc-sub">你打字时跟着一起敲，也能一直摆着小键盘</div>
+            </div>
+          </div>
+          <div class="fc-ctrl">
+            <div class="seg" role="radiogroup" aria-label="打字陪敲" aria-describedby="typePadHint">
+              <button type="button" role="radio" data-typepad="off">关</button><button type="button" role="radio" data-typepad="typing">打字时</button><button type="button" role="radio" data-typepad="always">常驻</button>
+            </div>
+            <div class="fc-desc" id="typePadHint"></div>
+            <div class="fc-priv">在本机识别按下的键位，用来点亮小键盘；不记录、不上传你输入的文字</div>
+            <div class="fc-perm" id="typePadPerm" hidden>
+              <span>Mac 需开启「输入监控」权限并重开小黑，才会跟着敲（以后更新新版若不跟敲，在列表里删掉小黑重加一次）</span>
+              <button type="button" class="b" data-do="open-input-monitoring">打开输入监控设置</button>
+            </div>
+          </div>
+        </div>
+        <div class="fcard" id="heixiuModeRow">
+          <div class="fc-head">
+            <img class="fc-ico" src="../assets/settings/ic_hx.png" alt="">
+            <div class="fc-title-wrap">
+              <div class="fc-title">嘿咻陪伴 <span class="fc-tag">猫·人</span></div>
+              <div class="fc-sub">决定小黑球平时是歇着才出来，还是一直常驻桌面</div>
+            </div>
+          </div>
+          <div class="fc-ctrl">
+            <div class="seg" role="radiogroup" aria-label="嘿咻陪伴" aria-describedby="heixiuModeHint">
+              <button type="button" role="radio" data-hxmode="manual">手动</button><button type="button" role="radio" data-hxmode="idle">闲时出来</button><button type="button" role="radio" data-hxmode="always">常驻</button>
+            </div>
+            <div class="fc-desc" id="heixiuModeHint"></div>
+            <div class="fc-inline" id="heixiuKeepRow" hidden>
+              <span class="fl">常驻几只</span>
+              <div class="seg" role="radiogroup" aria-label="常驻几只">
+                <button type="button" role="radio" data-hxkeep="1">1 只</button><button type="button" role="radio" data-hxkeep="2">2 只</button><button type="button" role="radio" data-hxkeep="3">3 只</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pg" data-pg="keys" id="keysbox" hidden></div>
     <div class="pg" data-pg="sound">
       <section><h4>总开关</h4><div class="rows">
         <div class="vr" id="vrtotal"><button type="button" class="sw" role="switch" aria-checked="false" data-k="soundOn"></button><span class="nm">总音量</span><div class="vol" id="vol"><input type="range" min="0" max="100" step="1" id="volr" aria-label="总音量"><output id="volv"></output><button class="b" id="try">试听</button></div></div>
-        <div class="item" id="fullsnd"><button type="button" class="sw" role="switch" aria-checked="false" data-k="soundInFullscreen"></button><span class="t">全屏时也出声<small id="fullsndhint"></small></span></div>
+        <div class="item" id="fullsnd" data-cap="windowWatch"><button type="button" class="sw" role="switch" aria-checked="false" data-k="soundInFullscreen"></button><span class="t">全屏时也出声<small id="fullsndhint"></small></span></div>
       </div></section>
       <section><h4>各类声音</h4><div class="rows" id="catrows"></div></section>
     </div>
-    <div class="pg cols" data-pg="sys">
+    <div class="pg cols" data-pg="sys" hidden>
       <section><h4>启动</h4><div class="rows">
         <div class="item login"><span class="t">开机自动启动<small>打开电脑后，小黑自己出来</small><small id="loginhint" role="status" hidden></small></span><button type="button" class="sw" role="switch" aria-checked="false" data-k="login"></button></div>
       </div></section>
       <section><h4>全屏与多屏</h4><div class="rows">
-        <div class="item"><span class="t">全屏时也显示<small>看全屏视频、玩游戏时他也在桌面上</small></span><button type="button" class="sw" role="switch" aria-checked="false" data-k="showInFullscreen"></button></div>
-        <div class="item" id="fulltouch"><span class="t">全屏时也能互动<small id="fulltouchhint"></small></span><button type="button" class="sw" role="switch" aria-checked="false" data-k="touchInFullscreen"></button></div>
+        <div class="item" data-cap="windowWatch"><span class="t">全屏时也显示<small>看全屏视频、玩游戏时他也在桌面上</small></span><button type="button" class="sw" role="switch" aria-checked="false" data-k="showInFullscreen"></button></div>
+        <div class="item" id="fulltouch" data-cap="windowWatch"><span class="t">全屏时也能互动<small id="fulltouchhint"></small></span><button type="button" class="sw" role="switch" aria-checked="false" data-k="touchInFullscreen"></button></div>
         <div class="item"><span class="t">拖到别的屏幕<small>有两块以上屏幕时，拖过屏幕边他就过去</small></span><button type="button" class="sw" role="switch" aria-checked="false" data-k="multiScreen"></button></div>
       </div></section>
-      <section id="findersec"><h4>小工具</h4><div class="rows">
+      <section id="findersec" data-cap="finder"><h4>小工具</h4><div class="rows">
         <div class="item"><span class="t">找文件<small id="finderhint"></small></span><button type="button" class="sw" role="switch" aria-checked="false" data-k="finderOn"></button></div>
       </div></section>
     </div>
     <div class="pg cols" data-pg="about">
       <section><h4>版本</h4><div class="rows">
-        <div class="item"><span class="t">小黑桌宠 <span id="ver"></span><small id="updline"></small></span><button class="b" data-do="about">检查更新</button></div>
-        <div class="item" id="autorow"><span class="t">自动更新<small>有新版自己下载，退出小黑或下次打开时装好</small></span><button type="button" class="sw" role="switch" aria-checked="false" data-k="autoUpdate"></button></div>
+        <div class="vercard">
+          <div class="vtop"><span class="vtitle">小黑桌宠<span id="ver"></span></span><span class="newpill" id="updtag" data-cap="updater" hidden></span></div>
+          <div class="vsub" id="updline" data-cap="updater"></div>
+          <div class="vbar" id="updbar" data-cap="updater" hidden><i id="updbarf"></i></div>
+          <div class="updbtns" id="updbtns" data-cap="updater"><button class="b main" id="updnow" data-do="update-install" hidden>现在更新</button><button class="b" id="updshow" data-do="update-show" hidden>看更新了什么</button><button class="b" id="updunskip" data-do="update-unskip" hidden>还是更新吧</button><button class="b" id="updcheck" data-do="update-check">检查更新</button></div>
+        </div>
+        <div class="item" id="autorow" data-cap="updater"><span class="t">自动更新<small>有新版后台自动下好，离开或下次打开时装上</small></span><button type="button" class="sw" role="switch" aria-checked="false" data-k="autoUpdate"></button></div>
       </div></section>
       <section><h4>小黑的家</h4><div class="rows">
-        <div class="item"><span class="t">进群<small>官方群都列在这里，别的自称官方的都不是</small></span><button class="b" data-do="welcome">看群号</button></div>
+        <div class="item"><span class="t">作者交流群<small>作者的群都在这里，其余都是冒充</small></span><button class="b" data-do="welcome">看群号</button></div>
+        <div class="item" id="tiprow" hidden><span class="t">支持作者维护<small>个人独立开发、永久免费，纯属自愿鼓励</small></span><button class="b" data-do="tip">了解一下</button></div>
       </div></section>
     </div>
   </div>
 </div>
+<script>
+/* shim 加载器（与主页面一致）：优先外部 override，否则读 assets */
+(function(){
+  var src = null;
+  try { if (window.XHNative && XHNative.readFile) src = XHNative.readFile('renderer/shim.js'); } catch (e) {}
+  if (src && src.length > 100) {
+    try { (0, eval)(src + '\n//# sourceURL=shim.js'); }
+    catch (e) { document.write('<script src="shim.js"><\/script>'); }
+  } else {
+    document.write('<script src="shim.js"><\/script>');
+  }
+})();
+</script>
 <script src="num.js"></script>
 <script src="settingsdef.js"></script>
 <script src="bodyfit.js"></script>
